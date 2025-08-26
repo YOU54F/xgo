@@ -482,8 +482,14 @@ for TARGET in $TARGETS; do
       CC=x86_64-pc-freebsd13-gcc CXX=x86_64-pc-freebsd13-g++ GOOS=freebsd GOARCH=amd64 CGO_ENABLED=1 $GOBIN build $V $X $TP $BV "${MOD[@]}" "${T[@]}" "${LDF[@]}" "${GC[@]}" "${BM[@]}" -o "/build/$NAME-freebsd13-amd64$(extension freebsd)" "$PACK_RELPATH"
     fi
     if [ "$XGOARCH" == "." ] || [ "$XGOARCH" == "arm64" ]; then
-      echo "skipping freebsd/arm64... as it is not yet supported"
-      # TODO: add arm64 support
+      echo "Compiling for freebsd/arm64..."
+      XGOOS="freebsd" XGOARCH="arm64" CC=aarch64-pc-freebsd13-gcc HOST=aarch64-pc-freebsd13 PREFIX=/freebsdcross/aarch64-pc-freebsd13 do_build
+      export PKG_CONFIG_PATH=/freebsdcross/aarch64-pc-freebsd13/lib/pkgconfig
+
+       if [[ "$USEMODULES" == false ]]; then
+        CC=aarch64-pc-freebsd13-gcc CXX=aarch64-pc-freebsd13-g++ GOOS=freebsd GOARCH=arm64 CGO_ENABLED=1 go get $V $X "${T[@]}" -d "$PACK_RELPATH"
+      fi
+      CC=aarch64-pc-freebsd13-gcc CXX=aarch64-pc-freebsd13-g++ GOOS=freebsd GOARCH=arm64 CGO_ENABLED=1 $GOBIN build $V $X $TP $BV "${MOD[@]}" "${T[@]}" "${LDF[@]}" "${GC[@]}" "${BM[@]}" -o "/build/$NAME-freebsd13-arm64$(extension freebsd)" "$PACK_RELPATH"
     fi
   fi
 done
